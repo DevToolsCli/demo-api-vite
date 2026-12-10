@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@dev_tools_cli/demo-api-vite — Plugin de Vite para ApiHub wake-on-request</title>
+  <meta
+    name="description"
+    content="Plugin de Vite sin dependencias que conecta --mode demo (dev y preview) a un servidor ApiHub wake-on-request mediante fetch HTTP, headers configurables y ping automático cada 10s."
+  />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="layout-editorial">
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="topbar__left">
+        <a href="#top" class="brand">
+          <span class="brand__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+              <rect width="64" height="64" rx="12" fill="#0f6cbd" />
+              <path
+                d="M16 32h13l6-12 6 24 5-12h10"
+                stroke="#ffffff"
+                stroke-width="5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="brand__name--mono">demo-api-vite</span>
+        </a>
+        <span class="topbar__divider" aria-hidden="true"></span>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#instalacion">Instalación</a>
+          <a href="#arquitectura">Cómo funciona</a>
+          <a href="#configuracion">Configuración</a>
+          <a href="#referencia">Referencia</a>
+        </nav>
+      </div>
+
+      <div class="topbar__actions">
+        <a
+          class="nav-ext"
+          href="https://www.npmjs.com/package/@dev_tools_cli/demo-api-vite"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-github-repo="DevToolsCli/demo-api-vite">v0.1.0</span>
+        </a>
+        <button type="button" id="theme-toggle" class="btn btn--quiet btn--sm" aria-label="Cambiar tema de color">
+          <span id="theme-toggle-label">Tema oscuro</span>
+        </button>
+        <a
+          class="btn btn--subtle btn--sm"
+          href="https://github.com/DevToolsCli/demo-api-vite"
+          target="_blank"
+          rel="noopener"
+        >
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero-band">
+      <div class="container hero--split">
+        <div>
+          <p class="hero__eyebrow">DevToolsCli · Plugin de Vite sin dependencias</p>
+          <h1 class="hero__title">Conecta Vite en modo demo a ApiHub desde un solo puerto.</h1>
+          <p class="hero__subtitle">
+            <code>@dev_tools_cli/demo-api-vite</code> corre como middleware HTTP nativo en
+            <code>vite --mode demo</code> y <code>vite preview --mode demo</code>: reenvía peticiones con
+            <code>fetch</code>, adjunta metadatos por headers HTTP y despierta APIs dormidas con un ping cada
+            10&nbsp;segundos — sin scripts extra, sin CORS y sin recompilar <code>dist/</code>.
+          </p>
+          <div class="hero__cta">
+            <a href="#instalacion" class="btn btn--primary btn--lg">Instalar paquete</a>
+            <a href="#configuracion" class="btn btn--secondary btn--lg">Ver configuración</a>
+          </div>
+        </div>
+
+        <div class="hero-meta" aria-label="Resumen técnico del paquete">
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Activación</span>
+            <span class="hero-meta__value">--mode demo (dev · preview)</span>
+          </div>
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Requisitos</span>
+            <span class="hero-meta__value">Node 18+ · Vite 5+</span>
+          </div>
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Dependencias</span>
+            <span class="hero-meta__value">0 en runtime (ESM)</span>
+          </div>
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Wake-on-request</span>
+            <span class="hero-meta__value">Ping cada 10s · Single-flight</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instalación y Uso Rápido -->
+    <section id="instalacion" class="section section--surface">
+      <div class="container">
+        <div class="section__head">
+          <h2>Instalación y uso rápido</h2>
+          <p>
+            Instala el plugin como dependencia de desarrollo, registra <code>demoApiVite()</code> y declara solo
+            <code>target</code>, <code>org</code> y <code>prefix</code>.
+          </p>
+        </div>
+
+        <div class="surface-card" data-pivot-group>
+          <div class="pivot-tabs" role="tablist" aria-label="Gestores de paquetes">
+            <button class="pivot-tab active" role="tab" aria-selected="true" data-tab="npm" type="button">npm</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="pnpm" type="button">pnpm</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="yarn" type="button">yarn</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="bun" type="button">bun</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="npm" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>Instalar con <code>npm</code></span>
+                <span class="badge badge--info">@dev_tools_cli/demo-api-vite</span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-npm">npm install -D @dev_tools_cli/demo-api-vite</code></pre>
+                <button class="copy-btn" data-copy="cmd-npm" type="button">Copiar</button>
+              </div>
+            </div>
+            <div class="message-bar" style="margin-top: 1rem;">
+              <span class="message-bar__icon" aria-hidden="true">i</span>
+              <div>
+                <strong>Cero interferencia fuera de demo:</strong> cuando ejecutas <code>vite</code>,
+                <code>vite build</code> o <code>vite --mode mock</code>, el plugin ni siquiera monta middleware ni exige
+                configuración.
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="pnpm" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>Instalar con <code>pnpm</code></span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-pnpm">pnpm add -D @dev_tools_cli/demo-api-vite</code></pre>
+                <button class="copy-btn" data-copy="cmd-pnpm" type="button">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="yarn" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>Instalar con <code>yarn</code></span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-yarn">yarn add -D @dev_tools_cli/demo-api-vite</code></pre>
+                <button class="copy-btn" data-copy="cmd-yarn" type="button">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="bun" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>Instalar con <code>bun</code></span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-bun">bun add -d @dev_tools_cli/demo-api-vite</code></pre>
+                <button class="copy-btn" data-copy="cmd-bun" type="button">Copiar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card" data-pivot-group>
+          <div class="pivot-tabs" role="tablist" aria-label="Pasos de puesta en marcha">
+            <button class="pivot-tab active" role="tab" aria-selected="true" data-tab="step-vite" type="button">
+              1. vite.config.ts
+            </button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="step-pkg" type="button">
+              2. package.json
+            </button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="step-run" type="button">
+              3. Ejecutar demo
+            </button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="step-stack" type="button">
+              Stack DevToolsCli
+            </button>
+          </div>
+
+          <div class="tab-panel active" data-panel="step-vite" role="tabpanel">
+            <div class="step-label">
+              <span>Registra el plugin en tu configuración de Vite</span>
+            </div>
+            <div class="code-box">
+              <pre><code id="code-vite-basic">import { defineConfig } from 'vite';
+import { demoApiVite } from '@dev_tools_cli/demo-api-vite';
+
+export default defineConfig({
+  plugins: [
+    demoApiVite(),
+  ],
+});</code></pre>
+              <button class="copy-btn" data-copy="code-vite-basic" type="button">Copiar</button>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="step-pkg" role="tabpanel">
+            <div class="step-label">
+              <span>Declara las 3 propiedades obligatorias en <code>package.json</code></span>
+            </div>
+            <div class="code-box">
+              <pre><code id="code-pkg-min">{
+  "name": "mi-app",
+  "demoApiVite": {
+    "target": "http://100.64.0.10:8080",
+    "org": "mi-org",
+    "prefix": "/proxy"
+  }
+}</code></pre>
+              <button class="copy-btn" data-copy="code-pkg-min" type="button">Copiar</button>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="step-run" role="tabpanel">
+            <div class="step-label">
+              <span>Inicia en desarrollo o sirve <code>dist/</code> listo para túnel</span>
+            </div>
+            <div class="code-box">
+              <pre><code id="code-run"># Desarrollo conectado a ApiHub
+npx vite --mode demo
+
+# Preview en un solo puerto sin recompilar dist/
+npx vite preview --host --mode demo</code></pre>
+              <button class="copy-btn" data-copy="code-run" type="button">Copiar</button>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="step-stack" role="tabpanel">
+            <div class="step-label">
+              <span>Un solo <code>dist/</code> para <code>--mode mock</code> y <code>--mode demo</code></span>
+            </div>
+            <div class="code-box">
+              <pre><code id="code-stack">import { defineConfig } from 'vite';
+import { autoOpenApi } from '@dev_tools_cli/auto-openapi/vite';
+import { viteMockApi } from '@dev_tools_cli/vite-mock-api';
+import { demoApiVite } from '@dev_tools_cli/demo-api-vite';
+
+export default defineConfig({
+  plugins: [
+    autoOpenApi({ alias: '@api' }),
+    viteMockApi(), // activo únicamente en --mode mock
+    demoApiVite(), // activo únicamente en --mode demo
+  ],
+});</code></pre>
+              <button class="copy-btn" data-copy="code-stack" type="button">Copiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Arquitectura y Vista Previa -->
+    <section id="arquitectura" class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Arquitectura y flujo de peticiones</h2>
+          <p>
+            Reemplaza scripts por proyecto (<code>spec.mjs</code>, <code>demo.mjs</code>, <code>proxy.ts</code>),
+            comandos manuales de <code>apihub</code> y listas de APIs por una sola regla HTTP desacoplada.
+          </p>
+        </div>
+
+        <div class="flow-grid">
+          <article class="flow-step">
+            <span class="flow-step__num">01 · MATCH</span>
+            <h3>Prefijo único</h3>
+            <p>
+              Intercepta únicamente rutas bajo <code>prefix</code> respetando límites de segmento y dejando intactos los
+              assets de Vite.
+            </p>
+          </article>
+          <article class="flow-step">
+            <span class="flow-step__num">02 · PING 10s</span>
+            <h3>Wake-on-request</h3>
+            <p>
+              Ante arranque en frío o <code>502/503/504</code>, envía pings con <code>X-ApiHub-Ping: true</code> cada
+              10s hasta recibir <code>200</code>.
+            </p>
+          </article>
+          <article class="flow-step">
+            <span class="flow-step__num">03 · FORWARD</span>
+            <h3>Reenvío fiel</h3>
+            <p>
+              Despacha la petición original intacta sin duplicar <code>POST</code>/<code>PUT</code>, adjuntando
+              <code>X-ApiHub-Org</code> y <code>X-ApiHub-Prefix</code>.
+            </p>
+          </article>
+          <article class="flow-step">
+            <span class="flow-step__num">04 · STREAM</span>
+            <h3>Mismo origen</h3>
+            <p>
+              Preserva múltiples <code>Set-Cookie</code>, redirecciones <code>3xx</code> manuales, streaming y
+              descompresión sin CORS.
+            </p>
+          </article>
+        </div>
+
+        <div class="modes-grid">
+          <article class="mode-card">
+            <span class="badge badge--info">Un solo puerto · Sin CORS</span>
+            <h3>Listo para túnel y preview</h3>
+            <p>
+              Sirve tu frontend y proxea todas las APIs desde el mismo origen en <code>vite</code> y
+              <code>vite preview --host --mode demo</code>. Compila <code>dist/</code> una sola vez y alterna entornos
+              sin reconstruir.
+            </p>
+          </article>
+          <article class="mode-card">
+            <span class="badge badge--success">Concurrencia controlada</span>
+            <h3>Single-flight y recuperación automática</h3>
+            <p>
+              Si la app dispara múltiples peticiones en paralelo mientras la API despierta, todas comparten un único
+              ciclo de ping. Si el servicio vuelve a dormirse por inactividad, se recupera automáticamente.
+            </p>
+          </article>
+        </div>
+
+        <div class="ide-frame" aria-label="Vista previa de salida en terminal">
+          <div class="ide-titlebar">
+            <div class="ide-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span>TERMINAL — vite preview --host --mode demo</span>
+            <span>bash</span>
+          </div>
+          <div class="ide-terminal"><span class="t-dim">$</span> <span class="t-cyan">npx vite preview --host --mode demo</span>
+  ➜  Local:   http://localhost:4173/
+  ➜  Network: http://100.64.0.21:4173/
+
+<span class="t-cyan">[demo-api-vite]</span> Active in mode "demo" — /proxy (keep) -&gt; http://100.64.0.10:8080 [org: acme, ping: 10s (X-ApiHub-Ping), config: package.json]
+<span class="t-yellow">[demo-api-vite]</span> Waiting for API (org: acme) — ping #1 returned HTTP 503, retrying in 10s
+<span class="t-green">[demo-api-vite]</span> API ready (org: acme) after 2 pings (10.1s)
+<span class="t-cyan">[demo-api-vite]</span> <span class="t-dim">19:45:12</span> POST   /proxy/orders -&gt; <span class="t-green">201</span> <span class="t-dim">(48ms)</span>
+<span class="t-cyan">[demo-api-vite]</span> <span class="t-dim">19:45:13</span> GET    /proxy/orders -&gt; <span class="t-green">200</span> <span class="t-dim">(19ms)</span></div>
+          <div class="ide-statusbar">
+            <span>⎇ mode: demo</span>
+            <span>@dev_tools_cli/demo-api-vite · v0.1.0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Configuración -->
+    <section id="configuracion" class="section section--surface">
+      <div class="container">
+        <div class="section__head">
+          <h2>Configuración flexible</h2>
+          <p>
+            Todas las propiedades son opcionales salvo <code>target</code>, <code>org</code> y <code>prefix</code>.
+            Puedes declararlas en <code>package.json</code>, en un archivo propio o directamente en
+            <code>vite.config.ts</code>.
+          </p>
+        </div>
+
+        <div class="subsection-bar">
+          <h3 class="subsection-title">Guías de configuración</h3>
+          <button class="btn btn--subtle btn--xs" id="toggle-all-docs" data-target="doc-accordion" type="button">
+            Expandir todo
+          </button>
+        </div>
+
+        <div class="doc-accordion" id="doc-accordion">
+          <details class="doc-card" open>
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">package.json · "demoApiVite"</span>
+                <h4>Configuración en package.json con recarga en caliente</h4>
+                <p>Mantén el repositorio limpio sin archivos extra; guardar cambios recarga el motor al instante.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <p>
+                El plugin lee automáticamente la clave <code>"demoApiVite"</code> del <code>package.json</code> más
+                cercano (personalizable con <code>packageJsonKey</code>). Si omites <code>headers</code> o
+                <code>ping</code>, se aplican los defaults internos.
+              </p>
+              <div class="code-box">
+                <pre><code id="cfg-pkg">{
+  "name": "mi-app",
+  "demoApiVite": {
+    "target": "http://100.64.0.10:8080",
+    "org": "acme",
+    "prefix": "/proxy",
+    "stripPrefix": false,
+    "headers": {
+      "org": "X-ApiHub-Org",
+      "prefix": "X-ApiHub-Prefix",
+      "ping": "X-ApiHub-Ping"
+    },
+    "ping": {
+      "interval": 10000,
+      "triggerStatuses": [502, 503, 504]
+    }
+  }
+}</code></pre>
+                <button class="copy-btn" data-copy="cfg-pkg" type="button">Copiar</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">demo-api-vite.config.ts · .jsonc</span>
+                <h4>Archivo de configuración propio (opcional)</h4>
+                <p>Autodetectado en la raíz del proyecto con soporte para TypeScript, ESM y JSONC con comentarios.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <p>
+                Se autodetectan <code>demo-api-vite.config.{ts,mts,mjs,js}</code>,
+                <code>demo-api-vite.jsonc</code> y <code>demo-api-vite.json</code>. Usa <code>configFile</code> para una
+                ruta explícita o <code>configFile: false</code> para desactivar la búsqueda.
+              </p>
+              <div class="code-box">
+                <pre><code id="cfg-file">import { defineDemoApiConfig } from '@dev_tools_cli/demo-api-vite';
+
+export default defineDemoApiConfig({
+  target: 'http://100.64.0.10:8080',
+  org: 'acme',
+  prefix: '/proxy',
+  extraHeaders: {
+    'X-Demo-Client': 'portal-web',
+  },
+});</code></pre>
+                <button class="copy-btn" data-copy="cfg-file" type="button">Copiar</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">headers · org / prefix / ping</span>
+                <h4>Nombres de headers HTTP personalizables</h4>
+                <p>Sobrescribe uno o varios headers sin perder los defaults del resto.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <p>
+                Los nombres por defecto son <code>X-ApiHub-Org</code>, <code>X-ApiHub-Prefix</code> y
+                <code>X-ApiHub-Ping</code>. Si solo personalizas uno, los demás conservan su valor por defecto.
+              </p>
+              <div class="code-box">
+                <pre><code id="cfg-headers">demoApiVite({
+  target: 'http://100.64.0.10:8080',
+  org: 'acme',
+  prefix: '/org',
+  headers: {
+    ping: 'ping', // conserva X-ApiHub-Org y X-ApiHub-Prefix
+  },
+})</code></pre>
+                <button class="copy-btn" data-copy="cfg-headers" type="button">Copiar</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">stripPrefix · false | true</span>
+                <h4>Conservar o recortar el prefijo en la ruta destino</h4>
+                <p>Alterna entre enviar la ruta completa o recortada manteniendo siempre <code>X-ApiHub-Prefix</code>.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <p>
+                Con <code>prefix: "/proxy"</code> y una petición del navegador a <code>GET /proxy/users?page=1</code>:
+              </p>
+              <div class="code-box">
+                <pre><code>stripPrefix: false (default) -&gt; GET &lt;target&gt;/proxy/users?page=1
+stripPrefix: true            -&gt; GET &lt;target&gt;/users?page=1</code></pre>
+              </div>
+            </div>
+          </details>
+
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">ping · interval / maxAttempts / path</span>
+                <h4>Control del ciclo de ping wake-on-request</h4>
+                <p>Ajusta intervalo, timeout por intento, límite de reintentos o ruta fija de verificación.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <p>
+                Por defecto el ping apunta al mismo pathname reenviado (sin query string) usando <code>GET</code> cada
+                <code>10000</code>&nbsp;ms hasta que el servidor responda <code>200</code>. Si el servidor expone una
+                ruta fija de salud, indícala con <code>ping.path</code>.
+              </p>
+              <div class="code-box">
+                <pre><code id="cfg-ping">{
+  "demoApiVite": {
+    "target": "http://100.64.0.10:8080",
+    "org": "acme",
+    "prefix": "/proxy",
+    "ping": {
+      "enabled": true,
+      "interval": 10000,
+      "timeout": 10000,
+      "method": "GET",
+      "path": "/health",
+      "headerValue": "true",
+      "maxAttempts": 0,
+      "triggerStatuses": [502, 503, 504]
+    }
+  }
+}</code></pre>
+                <button class="copy-btn" data-copy="cfg-ping" type="button">Copiar</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Referencia Técnica -->
+    <section id="referencia" class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Referencia técnica</h2>
+          <p>Headers por defecto, orden de precedencia y catálogo completo de opciones.</p>
+        </div>
+
+        <div class="specs-grid">
+          <div>
+            <h3 class="subsection-title">Headers HTTP por defecto</h3>
+            <div class="table-wrap">
+              <table class="fluent-table">
+                <thead>
+                  <tr>
+                    <th>Clave</th>
+                    <th>Header default</th>
+                    <th>Cuándo se envía</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>headers.org</code></td>
+                    <td><code>X-ApiHub-Org</code></td>
+                    <td>Todas las peticiones</td>
+                    <td><code>org</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>headers.prefix</code></td>
+                    <td><code>X-ApiHub-Prefix</code></td>
+                    <td>Todas las peticiones</td>
+                    <td><code>prefix</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>headers.ping</code></td>
+                    <td><code>X-ApiHub-Ping</code></td>
+                    <td>Solo peticiones de ping</td>
+                    <td><code>"true"</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="subsection-title">Precedencia de fuentes</h3>
+            <div class="table-wrap">
+              <table class="fluent-table">
+                <thead>
+                  <tr>
+                    <th>Orden</th>
+                    <th>Fuente</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>1</code></td>
+                    <td>Defaults internos del plugin</td>
+                  </tr>
+                  <tr>
+                    <td><code>2</code></td>
+                    <td><code>package.json</code> (clave <code>"demoApiVite"</code>)</td>
+                  </tr>
+                  <tr>
+                    <td><code>3</code></td>
+                    <td>Archivo propio (<code>demo-api-vite.config.*</code> / <code>.json[c]</code>)</td>
+                  </tr>
+                  <tr>
+                    <td><code>4</code></td>
+                    <td>Opciones directas en <code>demoApiVite({ ... })</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subsection-title">Catálogo completo de opciones</h3>
+        <div class="table-wrap">
+          <table class="fluent-table">
+            <thead>
+              <tr>
+                <th>Opción</th>
+                <th>Estado</th>
+                <th>Default</th>
+                <th>Descripción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>target</code></td>
+                <td><span class="badge badge--info">Obligatoria</span></td>
+                <td>—</td>
+                <td>URL <code>http://</code> o <code>https://</code> del servidor ApiHub (Tailscale).</td>
+              </tr>
+              <tr>
+                <td><code>org</code></td>
+                <td><span class="badge badge--info">Obligatoria</span></td>
+                <td>—</td>
+                <td>Nombre de la organización en ApiHub para despertar el servicio.</td>
+              </tr>
+              <tr>
+                <td><code>prefix</code></td>
+                <td><span class="badge badge--info">Obligatoria</span></td>
+                <td>—</td>
+                <td>Prefijo intermedio usado por el frontend (ej. <code>"/proxy"</code>, <code>"/org"</code>).</td>
+              </tr>
+              <tr>
+                <td><code>stripPrefix</code></td>
+                <td>Opcional</td>
+                <td><code>false</code></td>
+                <td><code>false</code> conserva el prefijo en la URL destino; <code>true</code> lo recorta.</td>
+              </tr>
+              <tr>
+                <td><code>headers</code></td>
+                <td>Opcional</td>
+                <td><code>X-ApiHub-*</code></td>
+                <td>Sobrescribe nombres de <code>headers.org</code>, <code>headers.prefix</code> y <code>headers.ping</code>.</td>
+              </tr>
+              <tr>
+                <td><code>extraHeaders</code></td>
+                <td>Opcional</td>
+                <td><code>{}</code></td>
+                <td>Headers estáticos adicionales enviados en cada petición y ping.</td>
+              </tr>
+              <tr>
+                <td><code>ping.enabled</code></td>
+                <td>Opcional</td>
+                <td><code>true</code></td>
+                <td>Activa o desactiva el ciclo de ping wake-on-request.</td>
+              </tr>
+              <tr>
+                <td><code>ping.interval</code></td>
+                <td>Opcional</td>
+                <td><code>10000</code></td>
+                <td>Milisegundos de espera entre cada ping hasta recibir HTTP <code>200</code>.</td>
+              </tr>
+              <tr>
+                <td><code>ping.timeout</code></td>
+                <td>Opcional</td>
+                <td><code>10000</code></td>
+                <td>Timeout en milisegundos por intento de ping.</td>
+              </tr>
+              <tr>
+                <td><code>ping.method</code></td>
+                <td>Opcional</td>
+                <td><code>"GET"</code></td>
+                <td>Método HTTP utilizado en los pings.</td>
+              </tr>
+              <tr>
+                <td><code>ping.path</code></td>
+                <td>Opcional</td>
+                <td>Ruta solicitada</td>
+                <td>Ruta fija opcional relativa a <code>target</code> para los pings.</td>
+              </tr>
+              <tr>
+                <td><code>ping.headerValue</code></td>
+                <td>Opcional</td>
+                <td><code>"true"</code></td>
+                <td>Valor enviado en el header <code>headers.ping</code>.</td>
+              </tr>
+              <tr>
+                <td><code>ping.maxAttempts</code></td>
+                <td>Opcional</td>
+                <td><code>0</code></td>
+                <td>Intentos máximos antes de devolver <code>504</code> (<code>0</code> = infinito hasta <code>200</code>).</td>
+              </tr>
+              <tr>
+                <td><code>ping.triggerStatuses</code></td>
+                <td>Opcional</td>
+                <td><code>[502, 503, 504]</code></td>
+                <td>Códigos que reanudan el ciclo de ping y reenvían la petición si la API volvió a dormirse.</td>
+              </tr>
+              <tr>
+                <td><code>timeout</code></td>
+                <td>Opcional</td>
+                <td><code>0</code></td>
+                <td>Timeout en milisegundos para peticiones normales (<code>0</code> = sin límite).</td>
+              </tr>
+              <tr>
+                <td><code>mode</code></td>
+                <td>Opcional</td>
+                <td><code>"demo"</code></td>
+                <td>Modo(s) de Vite en los que se activa el plugin.</td>
+              </tr>
+              <tr>
+                <td><code>enabled</code></td>
+                <td>Opcional</td>
+                <td><code>undefined</code></td>
+                <td>Override booleano para forzar activación o desactivación.</td>
+              </tr>
+              <tr>
+                <td><code>configFile</code></td>
+                <td>Opcional</td>
+                <td>Auto</td>
+                <td>Ruta a archivo de configuración propio o <code>false</code> para omitir autodetección.</td>
+              </tr>
+              <tr>
+                <td><code>packageJsonKey</code></td>
+                <td>Opcional</td>
+                <td><code>"demoApiVite"</code></td>
+                <td>Clave leída dentro de <code>package.json</code>.</td>
+              </tr>
+              <tr>
+                <td><code>log</code></td>
+                <td>Opcional</td>
+                <td><code>true</code></td>
+                <td>Nivel de salida en terminal: <code>true</code>, <code>"minimal"</code>, <code>"verbose"</code> o <code>false</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p><strong>@dev_tools_cli/demo-api-vite</strong> · DevToolsCli · Licencia MIT</p>
+      <div class="footer__links">
+        <a href="#instalacion">Instalación</a>
+        <a href="#arquitectura">Cómo funciona</a>
+        <a href="#configuracion">Configuración</a>
+        <a href="#referencia">Referencia</a>
+        <a href="https://www.npmjs.com/package/@dev_tools_cli/demo-api-vite" target="_blank" rel="noopener">npm</a>
+        <a href="https://github.com/DevToolsCli/demo-api-vite" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
