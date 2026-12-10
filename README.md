@@ -1,5 +1,7 @@
 # @dev_tools_cli/demo-api-vite
 
+> Parte de [**DevToolsCli**](https://github.com/DevToolsCli) · [Documentación](https://devtoolscli.github.io/demo-api-vite/) · [Catálogo de herramientas](https://devtoolscli.github.io/.github/)
+
 Conecta tu frontend en Vite (`dev` y `preview`) con un servidor **ApiHub** (*wake-on-request* en red Tailscale) mediante un solo plugin liviano, sin scripts de arranque, sin comandos manuales de `apihub`, sin listas de APIs por módulo y sin recompilar tu aplicación.
 
 ## Por qué existe
